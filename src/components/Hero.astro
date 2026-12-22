@@ -203,7 +203,7 @@ const layers = {
     display: block;
   }
   .lead {
-    max-width: 27ch;
+    max-width: 35ch;
     margin: 20px 0 28px;
     color: var(--paper);
   }
@@ -215,17 +215,17 @@ const layers = {
     h1 {
       font-size: clamp(3.4rem, 7.4vw, 5rem);
     }
-    .lead {
-      max-width: 24ch;
-    }
     .scene img {
       object-position: 60% 60%;
     }
   }
   @media (max-width: 760px) {
     .hero {
-      height: max(600px, calc(100svh - 24px));
-      max-height: 860px;
+      height: max(576px, calc(100svh - 52px));
+      max-height: 832px;
+    }
+    .words {
+      padding-bottom: 32px;
     }
     .scene img {
       object-position: 50% 0;

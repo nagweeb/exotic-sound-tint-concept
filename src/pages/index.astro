@@ -23,9 +23,9 @@ const { street, city, state, zip } = shop.address;
 >
   <Hero />
 
-  <section class="section dark">
+  <section class="section dark first">
     <div class="wrap">
-      <h2 data-rise>What the shop does</h2>
+      <h2>What the shop does</h2>
       <div class="tiles">
         {
           tiles.map(({ slug, name, line, image, alt, position }) => (
@@ -109,6 +109,9 @@ const { street, city, state, zip } = shop.address;
 </Base>
 
 <style>
+  .first {
+    padding-top: clamp(28px, 3.4vw, 52px);
+  }
   .builds.gap {
     padding-top: clamp(40px, 5vw, 72px);
   }
@@ -116,7 +119,7 @@ const { street, city, state, zip } = shop.address;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 14px;
-    margin-top: clamp(32px, 4vw, 56px);
+    margin-top: clamp(22px, 2.6vw, 38px);
   }
   .tiles .tile {
     height: clamp(320px, 36vw, 540px);
