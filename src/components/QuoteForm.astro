@@ -6,35 +6,24 @@ import { withBase } from '../utils/url';
 ---
 
 <form data-quote-form data-to={shop.email} data-endpoint={quoteEndpoint} novalidate>
-  <p class="note">Everything is required except the details box.</p>
   <div class="field">
     <label for="q-name">Name</label>
     <input id="q-name" name="name" type="text" autocomplete="name" required data-missing="Enter your name." />
   </div>
-  <div class="two">
-    <div class="field">
-      <label for="q-phone">Phone</label>
-      <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-missing="Enter a phone number with area code." />
+  <fieldset aria-describedby="q-reach">
+    <legend>How should the shop reach you?</legend>
+    <p class="note" id="q-reach">A phone number or an email is enough.</p>
+    <div class="two">
+      <div class="field">
+        <label for="q-phone">Phone</label>
+        <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" data-either data-missing="Enter a phone number with area code." />
+      </div>
+      <div class="field">
+        <label for="q-email">Email</label>
+        <input id="q-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" data-either data-missing="Enter an email address, like name@example.com." />
+      </div>
     </div>
-    <div class="field">
-      <label for="q-email">Email</label>
-      <input id="q-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" required data-missing="Enter an email address, like name@example.com." />
-    </div>
-  </div>
-  <div class="three">
-    <div class="field">
-      <label for="q-year">Year</label>
-      <input id="q-year" name="year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required data-missing="Enter the four-digit year." />
-    </div>
-    <div class="field">
-      <label for="q-make">Make</label>
-      <input id="q-make" name="make" type="text" autocomplete="off" required data-missing="Enter the make, like Jeep." />
-    </div>
-    <div class="field">
-      <label for="q-model">Model</label>
-      <input id="q-model" name="model" type="text" autocomplete="off" required data-missing="Enter the model, like Gladiator." />
-    </div>
-  </div>
+  </fieldset>
   <fieldset data-services tabindex="-1" aria-describedby="q-services-error">
     <legend>What do you want done?</legend>
     <div class="picks">
@@ -51,8 +40,12 @@ import { withBase } from '../utils/url';
     </select>
   </div>
   <div class="field">
+    <label for="q-vehicle">Vehicle <span class="soft">(optional)</span></label>
+    <input id="q-vehicle" name="vehicle" type="text" autocomplete="off" placeholder="2021 Jeep Gladiator" />
+  </div>
+  <div class="field">
     <label for="q-details">Details <span class="soft">(optional)</span></label>
-    <textarea id="q-details" name="details" rows="5"></textarea>
+    <textarea id="q-details" name="details" rows="4"></textarea>
   </div>
   <button class="button" type="submit">{quoteEndpoint ? 'Send Request' : 'Prepare My Request'}</button>
   <p class="note">{quoteEndpoint ? 'Your details go to the shop.' : 'This writes your request for you to send. Nothing leaves this page until you send it.'} <a href={withBase('privacy/')}>Privacy</a></p>
@@ -80,14 +73,10 @@ import { withBase } from '../utils/url';
     display: grid;
     gap: 22px;
   }
-  .two,
-  .three {
+  .two {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 22px 16px;
-  }
-  .three {
-    grid-template-columns: 0.6fr 1fr 1.2fr;
   }
   .field {
     display: grid;
@@ -132,6 +121,13 @@ import { withBase } from '../utils/url';
     margin: 0;
     padding: 0;
     border: 0;
+  }
+  #q-reach {
+    margin: 4px 0 14px;
+  }
+  ::placeholder {
+    color: #666c74;
+    opacity: 1;
   }
   .picks {
     display: grid;
@@ -210,12 +206,6 @@ import { withBase } from '../utils/url';
       padding-inline: 11px;
       font-size: 1rem;
       line-height: 1.2;
-    }
-    .three {
-      grid-template-columns: 0.7fr 1fr;
-    }
-    .three .field:last-child {
-      grid-column: 1 / -1;
     }
     form .button,
     .ready .button {

@@ -222,7 +222,7 @@ import { withBase } from '../utils/url';
       width: min(33%, 460px);
     }
     .s-suspension .words {
-      left: min(5vw, max(20px, calc(50% - 680px)));
+      left: var(--gutter);
       width: min(25.5%, 400px);
     }
     .s-lighting {
@@ -234,7 +234,7 @@ import { withBase } from '../utils/url';
     .s-lighting :global(.switches) {
       position: absolute;
       top: calc(clamp(560px, 50vw, 860px) - 56px - 28px);
-      left: min(5vw, max(20px, calc(50% - 680px)));
+      left: var(--gutter);
     }
     section.s-suspension > .wrap {
       grid-template-columns: 1fr 2.1fr;

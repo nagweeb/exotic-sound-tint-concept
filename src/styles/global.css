@@ -13,7 +13,8 @@
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --glide: cubic-bezier(0.16, 1, 0.3, 1);
   --bar: 72px;
-  --gap: clamp(72px, 9vw, 136px);
+  --gap: clamp(56px, 6.9vw, 104px);
+  --gutter: 20px;
   --bg: var(--ink);
   --fg: var(--paper);
   --soft: var(--silver);
@@ -49,7 +50,8 @@ a, button, label { -webkit-tap-highlight-color: transparent; touch-action: manip
 main:focus { outline: none; }
 ::selection { background: var(--red); color: #fff; }
 
-.wrap { width: min(100% - 40px, 1360px); margin-inline: auto; }
+@media (min-width: 761px) { :root { --gutter: 5.5vw; } }
+.wrap { width: min(100% - 2 * var(--gutter), 1360px); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; top: 8px; left: 8px; z-index: 60; padding: 12px 18px; background: var(--paper); color: var(--ink); translate: 0 -200%; }
 .skip:focus { translate: 0; }

@@ -90,15 +90,23 @@ await Promise.all([
     const p = await open('contact/?service=suspension#quote', phone);
     ok('service filled in from link', await p.locator('[data-slug=suspension]').isChecked());
     await p.locator('[type=submit]').click();
-    ok('empty form explains itself', (await p.locator('.error:visible').count()) === 6 && await p.evaluate(() => document.activeElement.id === 'q-name'), await p.locator('.error:visible').count());
+    ok('empty form explains itself', (await p.locator('.error:visible').count()) === 2 && await p.evaluate(() => document.activeElement.id === 'q-name'), await p.locator('.error:visible').count());
     await p.screenshot({ path: 'qa/form-errors-390.jpg', type: 'jpeg' });
-    for (const [k, v] of Object.entries({ name: 'Test Person', phone: '410-555-0100', email: 'test@example.com', year: '2021', make: 'Jeep', model: 'Gladiator', details: 'Level & bigger tires?' })) await p.fill(`#q-${k}`, v);
+    await p.fill('#q-name', 'Test Person'); await p.fill('#q-email', 'not-an-email'); await p.locator('[type=submit]').click();
+    ok('bad email is caught', (await p.locator('.error:visible').count()) === 1 && await p.evaluate(() => document.activeElement.id === 'q-email'));
+    await p.fill('#q-email', 'test@example.com'); await p.locator('[type=submit]').click(); await p.waitForTimeout(400);
+    const only = await p.locator('[data-ready-message]').textContent();
+    ok('email alone is enough', await p.locator('[data-ready]').isVisible() && !/Phone:|Vehicle:/.test(only) && only.includes('Email: test@example.com'), only);
+    await p.locator('[data-ready-edit]').click(); await p.fill('#q-email', ''); await p.fill('#q-phone', '4105550100'); await p.locator('[type=submit]').click(); await p.waitForTimeout(400);
+    ok('phone alone is enough', await p.locator('[data-ready]').isVisible() && !(await p.locator('[data-ready-message]').textContent()).includes('Email:'));
+    await p.locator('[data-ready-edit]').click();
+    for (const [k, v] of Object.entries({ name: 'Test Person', phone: '410-555-0100', email: 'test@example.com', vehicle: '2021 Jeep Gladiator', details: 'Level & bigger tires?' })) await p.fill(`#q-${k}`, v);
     await p.locator('.picks label', { hasText: 'Window Tinting' }).tap(); await p.selectOption('#q-tint', '35');
     await p.locator('[type=submit]').click(); await p.waitForTimeout(600); ok('form gives way to the summary', await p.locator('[data-quote-form]').isHidden() && await p.locator('[data-ready]').isVisible());
     const href = await p.locator('[data-ready-mail]').getAttribute('href');
     ok('email draft', href.startsWith('mailto:info@exoticsoundandtint.us?subject=') && decodeURIComponent(href).includes('Tint shade: 35%') && decodeURIComponent(href).includes('Level & bigger tires?'));
     await p.screenshot({ path: 'qa/form-ready-390.jpg', type: 'jpeg' });
-    await p.locator('[data-ready-edit]').click(); ok('edit keeps answers', (await p.inputValue('#q-make')) === 'Jeep');
+    await p.locator('[data-ready-edit]').click(); ok('edit keeps answers', (await p.inputValue('#q-vehicle')) === '2021 Jeep Gladiator');
   })(),
   (async () => {
     const p = await open('', phone);

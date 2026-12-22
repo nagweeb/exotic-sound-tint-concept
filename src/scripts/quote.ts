@@ -4,7 +4,9 @@ const part = <T extends HTMLElement>(name: string) => ready.querySelector<T>(`[d
 const boxes = [...form.querySelectorAll<HTMLInputElement>('[name="services"]')];
 const tintField = form.querySelector<HTMLElement>('[data-tint-field]')!;
 const tint = form.querySelector<HTMLSelectElement>('[name="tint"]')!;
-const required = [...form.querySelectorAll<HTMLInputElement>('[required]')];
+const required = [...form.querySelectorAll<HTMLInputElement>('[required], [data-either]')];
+const either = required.filter((input) => 'either' in input.dataset);
+const noContact = () => either.every(({ value }) => !value.trim());
 const servicesError = form.querySelector<HTMLElement>('#q-services-error')!;
 const wantsTint = () => boxes.some((box) => box.checked && box.dataset.slug === 'window-tinting');
 const syncTint = () => (tintField.hidden = !wantsTint());
@@ -21,9 +23,10 @@ syncTint();
 
 const isValid = (input: HTMLInputElement) => {
   const value = input.value.trim();
+  // Phone or email: one is enough. With neither, the message sits on the phone box.
+  if (either.includes(input) && !value) return input !== either[0] || !noContact();
   if (input.name === 'phone') return value.replace(/\D/g, '').length >= 10;
   if (input.name === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-  if (input.name === 'year') return /^(19|20)\d{2}$/.test(value);
   return value !== '';
 };
 function mark(input: HTMLInputElement) {
@@ -39,7 +42,7 @@ function mark(input: HTMLInputElement) {
       error = Object.assign(document.createElement('p'), { id, className: 'error' });
       input.after(error);
     }
-    error.textContent = input.dataset.missing!;
+    error.textContent = either.includes(input) && noContact() ? 'Enter a phone number or an email.' : input.dataset.missing!;
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', id);
   }
@@ -47,7 +50,7 @@ function mark(input: HTMLInputElement) {
 }
 for (const input of required) {
   input.addEventListener('blur', () => input.value && mark(input));
-  input.addEventListener('input', () => input.hasAttribute('aria-invalid') && mark(input));
+  input.addEventListener('input', () => (either.includes(input) ? either : [input]).forEach((item) => item.hasAttribute('aria-invalid') && mark(item)));
 }
 for (const box of boxes)
   box.addEventListener('change', () => {
@@ -59,17 +62,16 @@ function compose() {
   const data = new FormData(form);
   const get = (name: string) => String(data.get(name) ?? '').trim();
   const shadeText = get('tint') === 'factory' ? 'like factory glass' : get('tint') && `${get('tint')}%`;
-  const vehicle = `${get('year')} ${get('make')} ${get('model')}`;
   const message = [
     `Name: ${get('name')}`,
-    `Phone: ${get('phone')}`,
-    `Email: ${get('email')}`,
-    `Vehicle: ${vehicle}`,
+    get('phone') && `Phone: ${get('phone')}`,
+    get('email') && `Email: ${get('email')}`,
+    get('vehicle') && `Vehicle: ${get('vehicle')}`,
     `Services: ${data.getAll('services').join(', ')}`,
     wantsTint() && shadeText && `Tint shade: ${shadeText}`,
     get('details') && `\nDetails:\n${get('details')}`,
   ].filter(Boolean).join('\n');
-  return { subject: `Quote request: ${vehicle}`, message };
+  return { subject: `Quote request: ${get('vehicle') || get('name')}`, message };
 }
 
 form.addEventListener('submit', async (event) => {

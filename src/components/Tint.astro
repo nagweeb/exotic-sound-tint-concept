@@ -69,7 +69,7 @@ const start = shades[3];
     position: relative;
     overflow: hidden;
     border-radius: 6px;
-    height: clamp(330px, calc(100svh - 290px), 700px);
+    height: clamp(300px, calc(100svh - 370px), 520px);
     background: var(--steel);
   }
   .stage :global(picture img),
@@ -157,6 +157,29 @@ const start = shades[3];
   .note {
     margin-top: 24px;
     max-width: 88ch;
+  }
+  /* Picture and controls side by side, so the glass and every shade are in view together. */
+  @media (min-width: 1000px) {
+    .tint {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 400px);
+      column-gap: clamp(28px, 3.5vw, 56px);
+      align-items: center;
+    }
+    .stage {
+      height: clamp(320px, calc(100svh - 340px), 500px);
+    }
+    .panel {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin: 0;
+    }
+    .chip {
+      height: 56px;
+    }
+    .note {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 860px) {
     .stage {
