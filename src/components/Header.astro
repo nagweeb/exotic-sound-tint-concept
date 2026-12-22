@@ -1,0 +1,202 @@
+---
+import { navigation } from '../data/site';
+import { shop } from '../data/shop';
+import { withBase } from '../utils/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (path: string) => (here === withBase(path) ? 'page' : undefined);
+---
+
+<header class="bar" data-bar>
+  <div class="wrap inner">
+    <a class="home" href={withBase()} aria-label={`${shop.name}, home`}><Logo /></a>
+    <nav class="links" aria-label="Main">
+      {navigation.map(({ label, path }) => <a href={withBase(path)} aria-current={current(path)}>{label}</a>)}
+    </nav>
+    <a class="phone" href={shop.phoneHref} aria-label={`Call ${shop.phone}`}><Icon name="phone" /><span>{shop.phone}</span></a>
+    <a class="button small quote" href={withBase('contact/#quote')}>Get a Quote</a>
+    <button class="toggle" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open><Icon name="menu" /><span class="sr">Open menu</span></button>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu" data-menu>
+  <div class="menu-top wrap">
+    <a class="home" href={withBase()} aria-label={`${shop.name}, home`}><Logo /></a>
+    <button class="toggle" type="button" data-menu-close><Icon name="close" /><span class="sr">Close menu</span></button>
+  </div>
+  <nav class="wrap" aria-label="Menu pages">
+    {[{ label: 'Home', path: '' }, ...navigation].map(({ label, path }) => <a href={withBase(path)} aria-current={current(path)}>{label}</a>)}
+  </nav>
+  <div class="menu-end wrap">
+    <a class="button" href={withBase('contact/#quote')}>Get a Quote</a>
+    <a class="button ghost" href={shop.phoneHref}>Call {shop.phone}</a>
+  </div>
+</dialog>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const settle = () => bar.toggleAttribute('data-solid', scrollY > 24);
+  settle();
+  addEventListener('scroll', settle, { passive: true });
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  document.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (event) => (event.target as HTMLElement).closest('a') && menu.close());
+  matchMedia('(min-width: 900px)').addEventListener('change', () => menu.open && menu.close());
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    color: var(--paper);
+    transition: background-color 0.25s var(--ease);
+  }
+  .bar[data-solid] {
+    background: var(--ink);
+  }
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: var(--bar);
+  }
+  .home {
+    width: 168px;
+    margin-right: auto;
+    flex: none;
+  }
+  .links {
+    display: flex;
+    gap: 4px;
+  }
+  .links a {
+    position: relative;
+    padding: 12px;
+    font-weight: 500;
+  }
+  .links a::after {
+    content: '';
+    position: absolute;
+    inset: auto 12px 6px;
+    height: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s var(--ease);
+  }
+  .links a[aria-current]::after {
+    transform: none;
+  }
+  @media (hover: hover) {
+    .links a:hover::after {
+      transform: none;
+    }
+  }
+  .phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .toggle {
+    display: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -12px;
+    background: none;
+    border: 0;
+    color: inherit;
+  }
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 max(24px, env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-top {
+    display: flex;
+    align-items: center;
+    height: var(--bar);
+    flex: none;
+  }
+  .menu nav {
+    margin-block: auto;
+    padding-block: 20px;
+  }
+  .menu nav a {
+    display: block;
+    padding: 9px 0;
+    font: 640 clamp(2.4rem, 11vw, 3.4rem) / 1.05 var(--face);
+    font-stretch: 78%;
+  }
+  .menu nav a[aria-current] {
+    color: var(--red-light);
+  }
+  .menu-end {
+    display: grid;
+    gap: 10px;
+  }
+  @media (max-width: 899px) {
+    .links,
+    .quote,
+    .phone span {
+      display: none;
+    }
+    .phone {
+      justify-content: center;
+      width: 48px;
+    }
+    .inner {
+      gap: 0;
+    }
+    .home {
+      width: 148px;
+    }
+    .toggle {
+      display: grid;
+    }
+  }
+  @media (min-width: 900px) and (max-width: 1080px) {
+    .inner {
+      gap: 14px;
+    }
+    .phone span {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu[open] {
+      animation: open 0.3s var(--ease);
+    }
+    .menu[open] nav a {
+      animation: rise 0.5s var(--ease) backwards;
+      animation-delay: calc(40ms * var(--i, 1));
+    }
+    .menu nav a:nth-child(2) { --i: 2; }
+    .menu nav a:nth-child(3) { --i: 3; }
+    .menu nav a:nth-child(4) { --i: 4; }
+    .menu nav a:nth-child(5) { --i: 5; }
+    @keyframes open {
+      from { opacity: 0; }
+    }
+    @keyframes rise {
+      from { opacity: 0; translate: 0 18px; }
+    }
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import StructuredData from '../components/StructuredData.astro';
+import { shop } from '../data/shop';
+import { site } from '../data/site';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Call and quote buttons that follow along on phones. */
+  actions?: boolean;
+}
+const { title, description, actions = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(withBase('share.jpg'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {site.ownerApproved ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex, nofollow, noarchive" />}
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    {site.ownerApproved && <StructuredData />}
+    <script is:inline>
+      // Lets the page hide what will arrive on scroll. If the script that brings it in never runs, everything is shown.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const root = document.documentElement;
+        root.classList.add('motion');
+        setTimeout(() => root.hasAttribute('data-motion-ready') || root.classList.remove('motion'), 3000);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    {
+      actions && (
+        <div class="actions" data-actions>
+          <a href={shop.phoneHref}><Icon name="phone" />Call</a>
+          <a class="go" href={withBase('contact/#quote')}>Get a Quote</a>
+        </div>
+      )
+    }
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

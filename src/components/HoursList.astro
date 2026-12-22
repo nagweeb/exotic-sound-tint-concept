@@ -1,0 +1,47 @@
+---
+import { hours, shop } from '../data/shop';
+import { formatRange } from '../utils/hours';
+---
+
+<div class="hours" data-hours data-zone={shop.timeZone} data-week={JSON.stringify(hours)}>
+  <p class="status" data-status hidden></p>
+  <dl>
+    {hours.map((day) => <div data-day={day.day}><dt>{day.name}</dt><dd>{formatRange(day)}</dd></div>)}
+  </dl>
+</div>
+
+<script>
+  import { getStatus } from '../utils/hours';
+  for (const box of document.querySelectorAll<HTMLElement>('[data-hours]')) {
+    const { isOpen, text, weekday } = getStatus(new Date(), box.dataset.zone!, JSON.parse(box.dataset.week!));
+    const line = box.querySelector<HTMLElement>('[data-status]')!;
+    line.textContent = text;
+    line.toggleAttribute('data-open', isOpen);
+    line.hidden = false;
+    box.querySelector(`[data-day="${weekday}"]`)?.setAttribute('data-today', '');
+  }
+</script>
+
+<style>
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 9px 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-today] {
+    font-weight: 700;
+  }
+  .status {
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+</style>

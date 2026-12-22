@@ -1,0 +1,183 @@
+---
+import side from '../assets/work/slingshot-red-corner.jpg';
+import front from '../assets/work/slingshot-blue-front.jpg';
+import floor from '../assets/work/shop-floor.jpg';
+import panel from '../assets/work/switch-panel.jpg';
+import Photo from '../components/Photo.astro';
+import { shop } from '../data/shop';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+---
+
+<Base
+  title="About Kerry Thomas and the Shop | Exotic Sound & Tint"
+  description="Exotic Sound & Tint is Kerry Thomas’s car audio and customization shop on North Salisbury Boulevard in Salisbury, Maryland."
+>
+  <section class="top">
+    <figure><Photo class="drift" src={floor} alt="Shop floor with an orange and black Slingshot on stands, tool benches and high grey walls" sizes="100vw" eager position="50% 55%" /></figure>
+    <div class="wrap"><h1>Kerry’s shop on North Salisbury Boulevard.</h1></div>
+  </section>
+
+  <section class="section light story" data-tones="light">
+    <div class="wrap">
+      <p class="statement">{['Kerry Thomas started Exotic Sound & Tint', 'more than 20 years ago.', 'He still runs it.'].map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}</p>
+      <div class="cols" data-rise>
+        <p>The audio work runs from replacing a factory door speaker to building a complete custom system. Tint, suspension, wheels, lighting and interiors are done here too, so a whole build can stay under one roof.</p>
+        <p>Cars and trucks are only part of it. The shop also takes on boats, motorcycles and golf carts, and its photos are full of Polaris Slingshots with lit grilles, light bars and speakers behind the wheels.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark quote" data-tones="dark">
+    <div class="wrap">
+      <figure class="tile" data-rise><Photo src={side} alt="Front corner of a dark Slingshot with a white and amber light bar and red floor glow" sizes="(min-width: 860px) 44vw, 100vw" /></figure>
+      <blockquote data-rise>
+        <p>“I don’t look at this as a job, it’s my passion.”</p>
+        <footer>Kerry Thomas, in a 2018 dealer profile by DD Audio</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section dark made" data-tones="dark">
+    <div class="wrap">
+      <div class="words">
+        <h2 data-rise>If the part doesn’t exist, they make it.</h2>
+        <p class="lead" data-rise>The shop has a laser cutter and its own fabrication room for speaker pods, switch panels and lit signs.</p>
+      </div>
+      <figure class="tile one" data-rise><Photo src={panel} alt="Custom switch panel engraved Exotic Sound and Tint with six lit switches" sizes="(min-width: 860px) 40vw, 100vw" position="50% 60%" /></figure>
+      <figure class="tile two" data-rise><Photo src={front} alt="Blue Slingshot with the word Exotic lit in the grille" sizes="(min-width: 860px) 58vw, 100vw" /></figure>
+    </div>
+  </section>
+
+  <section class="section light" data-tones="light">
+    <div class="wrap facts">
+      <h2 data-rise>Good to know</h2>
+      <dl data-rise>
+        <div><dt>Rough Country dealer</dt><dd>Lift and leveling kits, truck accessories, wheels and tires, sold and installed.</dd></div>
+        <div><dt>Works on more than cars</dt><dd>Trucks, boats, motorcycles, golf carts and Slingshots.</dd></div>
+        <div><dt>Rated 4.6 on Google</dt><dd>From 226 reviews, as of December 2026.</dd></div>
+      </dl>
+      <div class="row" data-rise>
+        <a class="button" href={withBase('contact/#quote')}>Get a Quote</a>
+        <a class="button ghost" href={shop.directionsUrl}>Get Directions</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top {
+    position: relative;
+    display: grid;
+    align-items: end;
+    height: clamp(480px, 74svh, 800px);
+    overflow: hidden;
+    background: #000;
+    color: var(--paper);
+  }
+  .top figure,
+  .top :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .top figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.2) 30%, rgb(0 0 0 / 0.88));
+  }
+  .top .wrap {
+    position: relative;
+    padding-bottom: clamp(32px, 5vw, 64px);
+  }
+  .top h1 {
+    max-width: 13ch;
+    font-size: clamp(2.8rem, 7vw, 6.2rem);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px clamp(28px, 5vw, 80px);
+    max-width: 1000px;
+    margin: clamp(32px, 5vw, 64px) 0 0 auto;
+    font-size: 1.1875rem;
+  }
+  .quote .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: clamp(28px, 6vw, 96px);
+    align-items: center;
+  }
+  .quote .tile {
+    aspect-ratio: 1;
+  }
+  blockquote {
+    margin: 0;
+  }
+  blockquote p {
+    font: 560 clamp(2.2rem, 4.8vw, 4.3rem) / 1.04 var(--face);
+    font-stretch: 78%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  blockquote footer {
+    margin-top: 24px;
+    color: var(--soft);
+  }
+  .made {
+    padding-top: 0;
+  }
+  .made .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr;
+    gap: 14px clamp(14px, 1vw, 14px);
+  }
+  .made .words {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px clamp(28px, 6vw, 96px);
+    align-items: end;
+    margin-bottom: 34px;
+  }
+  .made .tile {
+    height: clamp(300px, 38vw, 560px);
+  }
+  .facts dl {
+    margin: 32px 0;
+  }
+  .facts dl div {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 6px 40px;
+    padding: 22px 0;
+    border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  }
+  dt {
+    font: 640 clamp(1.4rem, 2.1vw, 1.9rem) / 1.1 var(--face);
+    font-stretch: 78%;
+  }
+  dd {
+    margin: 0;
+    color: var(--soft);
+  }
+  @media (max-width: 860px) {
+    .cols,
+    .quote .wrap,
+    .made .wrap,
+    .made .words,
+    .facts dl div {
+      grid-template-columns: 1fr;
+    }
+    .made .words {
+      margin-bottom: 14px;
+    }
+    .made .tile {
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

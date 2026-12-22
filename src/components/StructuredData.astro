@@ -1,0 +1,22 @@
+---
+/** Added to the page only once the owner has approved the site. */
+import { hours, shop } from '../data/shop';
+import { withBase } from '../utils/url';
+const { street, city, state, zip } = shop.address;
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'AutomotiveBusiness',
+  name: shop.legalName,
+  url: new URL(withBase(), Astro.site).href,
+  image: new URL(withBase('share.jpg'), Astro.site).href,
+  telephone: '+1-410-742-5778',
+  address: { '@type': 'PostalAddress', streetAddress: street, addressLocality: city, addressRegion: state, postalCode: zip, addressCountry: 'US' },
+  hasMap: shop.directionsUrl,
+  openingHoursSpecification: hours
+    .filter((day) => day.open)
+    .map((day) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: day.name, opens: day.open, closes: day.close })),
+  sameAs: [shop.facebookUrl],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />

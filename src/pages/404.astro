@@ -1,0 +1,37 @@
+---
+import { shop } from '../data/shop';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+---
+
+<Base title="Page not found | Exotic Sound & Tint" description="That page is not here.">
+  <section class="lost">
+    <div class="mesh" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1>Wrong turn.</h1>
+      <p class="lead">There is no page at this address. Try the services, or call the shop.</p>
+      <div class="row">
+        <a class="button" href={withBase('services/')}>See Services</a>
+        <a class="button ghost" href={shop.phoneHref}>{shop.phone}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 82svh;
+    padding-top: var(--bar);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .wrap {
+    position: relative;
+  }
+  .lead {
+    margin: 20px 0 28px;
+  }
+</style>

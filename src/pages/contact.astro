@@ -1,0 +1,155 @@
+---
+import HoursList from '../components/HoursList.astro';
+import Icon from '../components/Icon.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { shop } from '../data/shop';
+import Base from '../layouts/Base.astro';
+const { street, city, state, zip } = shop.address;
+---
+
+<Base
+  title="Contact & Quotes | Exotic Sound & Tint, Salisbury, MD"
+  description="Request a quote, call (410) 742-5778, or visit Exotic Sound & Tint at 1820 N Salisbury Blvd, Salisbury, MD 21801. Hours and directions."
+  actions={false}
+>
+  <section class="top">
+    <div class="wrap">
+      <h1>Tell the shop what you drive.</h1>
+      <a class="call" href={shop.phoneHref}><Icon name="phone" />{shop.phone}</a>
+    </div>
+  </section>
+
+  <section class="section light main" id="quote" aria-labelledby="quote-title">
+    <div class="wrap">
+      <div>
+        <h2 id="quote-title">Get a quote</h2>
+        <QuoteForm />
+      </div>
+      <aside>
+        <h3>Visit</h3>
+        <address>{street}<br />{city}, {state} {zip}</address>
+        <a class="button ghost" href={shop.directionsUrl}><Icon name="pin" />Get Directions</a>
+        <h3>Hours</h3>
+        <HoursList />
+        <p class="note">Holiday hours can differ. Call before a long drive.</p>
+        <h3>Reach the shop</h3>
+        <ul>
+          <li><a class="link" href={shop.phoneHref}>{shop.phone}</a></li>
+          <li><a class="link" href={`mailto:${shop.email}`}>{shop.email}</a></li>
+          <li><a class="link" href={shop.facebookUrl}>Facebook</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="map" aria-label="Map" data-map={shop.mapEmbedUrl}>
+    <div class="mesh" aria-hidden="true"></div>
+    <div class="ask">
+      <p><strong>{street}</strong><br />North side of Salisbury</p>
+      <button class="button" type="button" data-map-show>Show the Map</button>
+      <p class="note">Loads a map from Google.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const map = document.querySelector<HTMLElement>('[data-map]')!;
+  map.querySelector('[data-map-show]')!.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = map.dataset.map!;
+    frame.title = 'Map showing Exotic Sound & Tint in Salisbury, Maryland';
+    frame.referrerPolicy = 'no-referrer-when-downgrade';
+    frame.allowFullscreen = true;
+    map.replaceChildren(frame);
+    frame.focus();
+  });
+</script>
+
+<style>
+  .top {
+    padding: calc(var(--bar) + clamp(48px, 7vw, 104px)) 0 clamp(36px, 5vw, 64px);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .top .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px 40px;
+  }
+  h1 {
+    max-width: 10ch;
+  }
+  .call {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    font: 640 clamp(1.7rem, 3vw, 2.5rem) / 1.1 var(--face);
+    font-stretch: 78%;
+    border-bottom: 3px solid var(--red);
+  }
+  .call :global(svg) {
+    width: 28px;
+    height: 28px;
+  }
+  .main .wrap {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: clamp(40px, 7vw, 112px);
+  }
+  .main h2 {
+    margin-bottom: 26px;
+  }
+  aside h3:not(:first-child) {
+    margin-top: 40px;
+  }
+  aside h3 {
+    margin-bottom: 10px;
+  }
+  address {
+    margin-bottom: 18px;
+    font-style: normal;
+    font-size: 1.1875rem;
+  }
+  aside .note {
+    margin-top: 12px;
+  }
+  aside li a {
+    display: inline-block;
+    padding: 7px 0;
+    overflow-wrap: anywhere;
+  }
+  .map {
+    position: relative;
+    display: grid;
+    place-items: center start;
+    min-height: 420px;
+    overflow: hidden;
+    background: var(--graphite);
+    color: var(--paper);
+  }
+  .map :global(iframe) {
+    width: 100%;
+    height: 480px;
+    border: 0;
+  }
+  .ask {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    width: min(100% - 40px, 1360px);
+    margin-inline: auto;
+  }
+  .ask strong {
+    font: 640 clamp(1.8rem, 3vw, 2.6rem) / 1.1 var(--face);
+    font-stretch: 78%;
+  }
+  @media (max-width: 900px) {
+    .main .wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

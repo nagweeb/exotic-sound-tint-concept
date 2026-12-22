@@ -1,0 +1,225 @@
+---
+import { quoteOptions } from '../data/services';
+import { shop } from '../data/shop';
+import { quoteEndpoint } from '../data/site';
+import { withBase } from '../utils/url';
+---
+
+<form data-quote-form data-to={shop.email} data-endpoint={quoteEndpoint} novalidate>
+  <p class="note">Everything is required except the details box.</p>
+  <div class="field">
+    <label for="q-name">Name</label>
+    <input id="q-name" name="name" type="text" autocomplete="name" required data-missing="Enter your name." />
+  </div>
+  <div class="two">
+    <div class="field">
+      <label for="q-phone">Phone</label>
+      <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-missing="Enter a phone number with area code." />
+    </div>
+    <div class="field">
+      <label for="q-email">Email</label>
+      <input id="q-email" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" required data-missing="Enter an email address, like name@example.com." />
+    </div>
+  </div>
+  <div class="three">
+    <div class="field">
+      <label for="q-year">Year</label>
+      <input id="q-year" name="year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required data-missing="Enter the four-digit year." />
+    </div>
+    <div class="field">
+      <label for="q-make">Make</label>
+      <input id="q-make" name="make" type="text" autocomplete="off" required data-missing="Enter the make, like Jeep." />
+    </div>
+    <div class="field">
+      <label for="q-model">Model</label>
+      <input id="q-model" name="model" type="text" autocomplete="off" required data-missing="Enter the model, like Gladiator." />
+    </div>
+  </div>
+  <fieldset data-services tabindex="-1" aria-describedby="q-services-error">
+    <legend>What do you want done?</legend>
+    <div class="picks">
+      {quoteOptions.map(({ slug, name }) => <label><input type="checkbox" name="services" value={name} data-slug={slug} /><span>{name}</span></label>)}
+    </div>
+    <p class="error" id="q-services-error" hidden>Choose at least one service.</p>
+  </fieldset>
+  <div class="field" data-tint-field hidden>
+    <label for="q-tint">Tint shade you looked at</label>
+    <select id="q-tint" name="tint">
+      <option value="">Not sure yet</option>
+      {['70', '50', '35', '20', '5'].map((shade) => <option value={shade}>{shade}%</option>)}
+      <option value="factory">Keep it like factory glass</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="q-details">Details <span class="soft">(optional)</span></label>
+    <textarea id="q-details" name="details" rows="5"></textarea>
+  </div>
+  <button class="button" type="submit">{quoteEndpoint ? 'Send Request' : 'Prepare My Request'}</button>
+  <p class="note">{quoteEndpoint ? 'Your details go to the shop.' : 'This writes your request for you to send. Nothing leaves this page until you send it.'} <a href={withBase('privacy/')}>Privacy</a></p>
+</form>
+
+<div class="ready" data-ready tabindex="-1" hidden>
+  <h3 data-ready-title>Your request is ready to send.</h3>
+  <p data-ready-text>It has not been sent yet. Open it in your email app and press send, or read it out over the phone.</p>
+  <pre data-ready-message></pre>
+  <div class="row">
+    <a class="button" data-ready-mail>Open in Email</a>
+    <button class="button ghost" type="button" data-ready-copy>Copy the Text</button>
+    <a class="button ghost" href={shop.phoneHref}>Call {shop.phone}</a>
+  </div>
+  <button class="edit link" type="button" data-ready-edit>Change something</button>
+  <p class="sr" aria-live="polite" data-ready-live></p>
+</div>
+
+<script>
+  import '../scripts/quote';
+</script>
+
+<style>
+  form {
+    display: grid;
+    gap: 22px;
+  }
+  .two,
+  .three {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+  }
+  .three {
+    grid-template-columns: 0.6fr 1fr 1.2fr;
+  }
+  .field {
+    display: grid;
+    gap: 7px;
+    align-content: start;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  .field label,
+  legend {
+    font-weight: 600;
+  }
+  input:not([type='checkbox']),
+  textarea,
+  select {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1px solid #7a8089;
+    border-radius: 3px;
+    background: #fff;
+    color: #101215;
+    font-size: 1.0625rem;
+  }
+  textarea {
+    resize: vertical;
+  }
+  :is(input, textarea, select):focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 0;
+  }
+  :global([aria-invalid='true']) {
+    border-color: var(--red) !important;
+  }
+  :global(.error) {
+    color: #b3131f;
+    font-size: 0.9688rem;
+    font-weight: 500;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+    margin: 10px 0 6px;
+  }
+  .picks label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    border: 1px solid #aab0b7;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  .picks label:has(:checked) {
+    border-color: #101215;
+    background: #101215;
+    color: #fff;
+  }
+  .picks label:has(:focus-visible) {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+  .picks input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--red);
+    outline: none;
+  }
+  form .button {
+    justify-self: start;
+    min-width: 230px;
+  }
+  .ready {
+    display: grid;
+    gap: 18px;
+    outline: none;
+  }
+  .ready[hidden] {
+    display: none;
+  }
+  pre {
+    margin: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #c9cdd2;
+    border-radius: 3px;
+    font: 1rem/1.6 var(--face);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .edit {
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-weight: 600;
+  }
+  @media (max-width: 560px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .picks {
+      grid-template-columns: 1fr 1fr;
+    }
+    .picks label {
+      gap: 10px;
+      padding-inline: 11px;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+    .three {
+      grid-template-columns: 0.7fr 1fr;
+    }
+    .three .field:last-child {
+      grid-column: 1 / -1;
+    }
+    form .button,
+    .ready .button {
+      width: 100%;
+    }
+  }
+</style>

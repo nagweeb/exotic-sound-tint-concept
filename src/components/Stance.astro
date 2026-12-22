@@ -1,0 +1,140 @@
+---
+import { getImage } from 'astro:assets';
+import body from '../assets/stance/body.png';
+import scene from '../assets/stance/scene.png';
+import wheels from '../assets/stance/wheels.png';
+import Photo from './Photo.astro';
+const layer = (src: ImageMetadata) => getImage({ src, format: 'webp', quality: 82, widths: [800, 1440], width: 1440 });
+const [bodyImage, wheelsImage] = await Promise.all([layer(body), layer(wheels)]);
+const sizes = '(min-width: 1100px) 60vw, 100vw';
+/** Drop at the front and rear wheels, in thousandths of the picture width. */
+const heights = [
+  { id: 'factory', label: 'Factory', rear: 22, tilt: 0.92, text: 'Nose a little low, the way most trucks leave the lot.' },
+  { id: 'leveled', label: 'Leveled', rear: 19.5, tilt: 0, text: 'The front comes up to meet the rear, so the body sits flat.' },
+  { id: 'lifted', label: 'Lifted', rear: 0, tilt: 0, text: 'More room over the tires. This is how the truck was photographed.' },
+];
+---
+
+<div class="stance" data-stance>
+  <div class="stage" style="--rear:0;--tilt:0">
+    <Photo src={scene} alt="Red Nissan Titan from the side, used to compare ride heights" sizes={sizes} widths={[720, 1080, 1440]} />
+    <img class="body" src={bodyImage.src} srcset={bodyImage.srcSet.attribute} sizes={sizes} width="1440" height="1060" alt="" loading="lazy" />
+    <img src={wheelsImage.src} srcset={wheelsImage.srcSet.attribute} sizes={sizes} width="1440" height="1060" alt="" loading="lazy" />
+  </div>
+  <fieldset>
+    <legend class="sr">Ride height</legend>
+    {
+      heights.map(({ id, label, rear, tilt, text }) => (
+        <label>
+          <input type="radio" name="height" value={id} checked={id === 'lifted'} data-rear={rear} data-tilt={tilt} data-text={text} />
+          <span>{label}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <p aria-live="polite" data-height-text>{heights[2].text}</p>
+  <p class="note">An illustration made from one photo. Real height depends on the kit and the vehicle.</p>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-stance]')) {
+    const stage = box.querySelector<HTMLElement>('.stage')!;
+    const text = box.querySelector('[data-height-text]')!;
+    const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
+    const pose = (input: HTMLInputElement) => {
+      stage.style.setProperty('--rear', input.dataset.rear!);
+      stage.style.setProperty('--tilt', input.dataset.tilt!);
+      text.textContent = input.dataset.text!;
+    };
+    inputs.forEach((input) => input.addEventListener('change', () => pose(input)));
+    addEventListener('pageshow', () => pose(inputs.find((input) => input.checked)!));
+
+    // On arrival the truck stands at factory height, then lifts, unless a height was already chosen.
+    if (document.documentElement.classList.contains('motion')) {
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          seen.disconnect();
+          if (!inputs[2].checked) return;
+          inputs[0].checked = true;
+          pose(inputs[0]);
+          setTimeout(() => {
+            if (!inputs[0].checked) return;
+            inputs[2].checked = true;
+            pose(inputs[2]);
+          }, 1100);
+        },
+        { threshold: 0.55 },
+      );
+      seen.observe(stage);
+    }
+  }
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    aspect-ratio: 1440 / 1000;
+    background: var(--steel);
+    container-type: inline-size;
+  }
+  .stage :global(picture img),
+  .stage > img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+  .stage > .body {
+    transform: translateY(calc(var(--rear) * 0.1cqw)) rotate(calc(var(--tilt) * 1deg));
+    transform-origin: 3.33% 56.6%;
+    transition: transform 0.9s cubic-bezier(0.45, 0, 0.15, 1);
+  }
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 16px 0 14px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background: var(--red);
+    scale: 0 1;
+    transition: scale 0.3s var(--ease);
+  }
+  label:has(:checked)::after {
+    scale: 1;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--red-light);
+    outline-offset: -3px;
+  }
+  .note {
+    margin-top: 6px;
+  }
+</style>

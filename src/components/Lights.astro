@@ -1,0 +1,231 @@
+---
+import { getImage } from 'astro:assets';
+import photo from '../assets/feature/lighting.png';
+import maps from '../assets/feature/lighting-maps.png';
+import shop from '../assets/feature/lighting-shop.png';
+import Photo from './Photo.astro';
+const layer = async (src: ImageMetadata, quality: number) => (await getImage({ src, format: 'webp', quality })).src;
+const switches = [
+  { id: 'bars', label: 'Light bars' },
+  { id: 'red', label: 'Underglow' },
+];
+---
+
+<div class="lights" data-lights>
+  <div class="view">
+    <div class="scene" data-shop={await layer(shop, 74)} data-maps={await layer(maps, 90)}>
+      <Photo src={photo} alt="Dark Slingshot from the side, amber and white light bars along the body and red light under it" sizes="(min-width: 861px) max(100vw, 1120px), 190vw" widths={[900, 1300, 1800, 2400]} position="var(--spot)" />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <div class="switches" data-switches hidden>
+    {
+      switches.map(({ id, label }) => (
+        <label>
+          <input type="checkbox" role="switch" name={id} checked />
+          <span class="lamp" aria-hidden="true" />
+          {label}
+        </label>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { light, settled, type Stage } from '../scripts/light';
+
+  const box = document.querySelector<HTMLElement>('[data-lights]')!;
+  const scene = box.querySelector<HTMLElement>('.scene')!;
+  const panel = box.querySelector<HTMLElement>('[data-switches]')!;
+  const inputs = [...panel.querySelectorAll('input')];
+  const moving = document.documentElement.classList.contains('motion');
+  /** Where each light is now, 0 off to 1 on. */
+  const now = { bars: 1, red: 1 };
+  let stage: Stage | undefined;
+  let frame = 0;
+  let last = 0;
+
+  const draw = () => {
+    const share = now.bars * 0.6 + now.red * 0.4;
+    const full = share === 1;
+    stage!.draw(full ? settled : { ...settled, ambient: 0.1 + 0.9 * share, overhead: 1.05 * (1 - share), bars: now.bars, red: now.red });
+    if (full) stage!.rest();
+    else stage!.wake();
+  };
+  const step = (time: number) => {
+    const passed = last ? Math.min(0.05, (time - last) / 1000) : 0;
+    last = time;
+    let busy = false;
+    for (const input of inputs) {
+      const key = input.name as keyof typeof now;
+      const goal = input.checked ? 1 : 0;
+      const speed = !moving ? Infinity : goal ? (key === 'bars' ? 1 / 0.75 : 1 / 1.1) : 1 / 0.4;
+      const gap = goal - now[key];
+      now[key] = Math.abs(gap) <= passed * speed || !moving ? goal : now[key] + Math.sign(gap) * passed * speed;
+      busy ||= now[key] !== goal;
+    }
+    draw();
+    frame = busy ? requestAnimationFrame(step) : 0;
+  };
+  const go = () => {
+    if (!stage || frame) return;
+    last = 0;
+    frame = requestAnimationFrame(step);
+  };
+  const set = (name: string, on: boolean) => {
+    inputs.find((input) => input.name === name)!.checked = on;
+    go();
+  };
+
+  let touched = false;
+  panel.addEventListener('change', () => {
+    touched = true;
+    go();
+  });
+  addEventListener('pageshow', go);
+
+  // The layers load only when this section is close. If they cannot, the lit photo stays and the switches never show.
+  const near = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      const picture = scene.querySelector('img')!;
+      picture.loading = 'eager';
+      try {
+        stage = await light(scene);
+      } catch {
+        return;
+      }
+      panel.hidden = false;
+      // Still out of sight: switch everything off, then on as it arrives.
+      const { top, bottom } = scene.getBoundingClientRect();
+      if (!moving || (top < innerHeight * 0.75 && bottom > 0)) return;
+      inputs.forEach((input) => (input.checked = false));
+      now.bars = now.red = 0;
+      draw();
+      const seen = new IntersectionObserver(
+        ([view]) => {
+          if (!view.isIntersecting) return;
+          seen.disconnect();
+          if (touched) return;
+          setTimeout(() => touched || set('bars', true), 250);
+          setTimeout(() => touched || set('red', true), 1050);
+        },
+        { threshold: 0.5 },
+      );
+      seen.observe(scene);
+    },
+    { rootMargin: '900px 0px' },
+  );
+  near.observe(scene);
+
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === width || !stage) return;
+    width = innerWidth;
+    stage.release();
+    if (scene.dataset.light === 'on') draw();
+  });
+</script>
+
+<style>
+  .lights {
+    --spot: 0 50%;
+  }
+  .view {
+    position: relative;
+    height: clamp(560px, 50vw, 860px);
+    overflow: hidden;
+    background: #000;
+  }
+  .switches {
+    display: flex;
+    gap: 12px;
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 20px 8px 14px;
+    border: 1px solid rgb(255 255 255 / 0.32);
+    border-radius: 3px;
+    background: rgb(11 12 14 / 0.72);
+    color: var(--paper);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  /* A dash switch: a ring around a dot that lights up. */
+  .lamp {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #5b6068;
+    border-radius: 50%;
+    transition: border-color 0.25s var(--ease);
+  }
+  .lamp::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #5b6068;
+    transition: background-color 0.25s var(--ease);
+  }
+  input:checked + .lamp {
+    border-color: var(--on, #fff);
+  }
+  input:checked + .lamp::after {
+    background: var(--on, #fff);
+  }
+  label:last-child {
+    --on: #ff3b49;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--red-light);
+    outline-offset: 3px;
+  }
+  label:active {
+    translate: 0 1px;
+  }
+  @media (hover: hover) {
+    label:hover {
+      border-color: rgb(255 255 255 / 0.75);
+    }
+  }
+  @media (max-width: 860px) {
+    .lights {
+      --spot: 13% 50%;
+    }
+    .view.view {
+      aspect-ratio: 1.08;
+    }
+  }
+  @media (max-width: 1100px) {
+    .view {
+      height: auto;
+      aspect-ratio: 1.75;
+    }
+    .switches {
+      width: min(100% - 40px, 1360px);
+      margin: 14px auto 0;
+      gap: 10px;
+    }
+    label {
+      flex: 1;
+      padding-inline: 12px;
+    }
+  }
+</style>

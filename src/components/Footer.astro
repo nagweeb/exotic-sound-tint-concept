@@ -1,0 +1,74 @@
+---
+import { navigation } from '../data/site';
+import { shop } from '../data/shop';
+import { withBase } from '../utils/url';
+import Logo from './Logo.astro';
+const { street, city, state, zip } = shop.address;
+---
+
+<footer>
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="wrap grid">
+    <div class="brand"><Logo /></div>
+    <address>
+      <a href={shop.directionsUrl}>{street}<br />{city}, {state} {zip}</a>
+      <a href={shop.phoneHref}>{shop.phone}</a>
+    </address>
+    <nav aria-label="Footer">
+      {navigation.map(({ label, path }) => <a href={withBase(path)}>{label}</a>)}
+      <a href={shop.facebookUrl}>Facebook</a>
+      <a href={withBase('privacy/')}>Privacy</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    overflow: hidden;
+    padding: 64px 0 max(40px, env(safe-area-inset-bottom));
+    background: var(--ink);
+    color: var(--silver);
+  }
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1.2fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .brand {
+    width: min(240px, 70%);
+  }
+  address {
+    font-style: normal;
+  }
+  a {
+    color: inherit;
+  }
+  address a {
+    display: block;
+    padding: 5px 0;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  nav a {
+    padding: 8px 0;
+  }
+  @media (hover: hover) {
+    a:hover {
+      color: var(--paper);
+    }
+  }
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    footer {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

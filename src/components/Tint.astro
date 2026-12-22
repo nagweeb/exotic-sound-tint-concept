@@ -1,0 +1,180 @@
+---
+import { getImage } from 'astro:assets';
+import glass from '../assets/tint/glass.png';
+import truck from '../assets/tint/truck.png';
+import { shop } from '../data/shop';
+import { withBase } from '../utils/url';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+const panes = await getImage({ src: glass, format: 'webp', quality: 82, width: 1020 });
+/** How much of the light behind the glass is drawn for each shade. */
+const shades = [
+  { id: 'factory', label: 'Factory', name: 'Factory glass', through: 1, text: 'Untinted side glass. You can see straight through the cab.' },
+  { id: '70', label: '70%', name: '70% tint', through: 0.74, text: 'Nearly clear. Takes a little off the glare.' },
+  { id: '50', label: '50%', name: '50% tint', through: 0.54, text: 'A light shade that is easy to see out of after dark.' },
+  { id: '35', label: '35%', name: '35% tint', through: 0.37, text: 'A clear step darker, with the seats still faintly visible.' },
+  { id: '20', label: '20%', name: '20% tint', through: 0.19, text: 'Dark from outside. Mostly reflections.' },
+  { id: '5', label: '5%', name: '5% tint', through: 0.03, text: 'The darkest shade here. Nothing inside shows by day.' },
+];
+const start = shades[3];
+---
+
+<div class="tint" data-tint data-quote={withBase('contact/')}>
+  <div class="stage" style={`--through:${start.through}`}>
+    <Photo src={truck} alt="Red Nissan Titan from the side, used to preview tint on the front and rear door glass" sizes="(min-width: 1400px) 1360px, 100vw" widths={[640, 1020]} />
+    <img class="glass" src={panes.src} width={panes.attributes.width} height={panes.attributes.height} alt="" loading="lazy" />
+  </div>
+  <div class="panel">
+    <fieldset>
+      <legend class="sr">Tint shade</legend>
+      {
+        shades.map(({ id, label, name, through, text }) => (
+          <label>
+            <input type="radio" name="shade" value={id} checked={id === start.id} data-through={through} data-name={name} data-text={text} />
+            <span class="chip" style={`--dark:${1 - through}`} aria-hidden="true" />
+            <span>{label}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <div class="result">
+      <p aria-live="polite"><strong data-shade-name>{start.name}</strong> <span data-shade-text>{start.text}</span></p>
+      <a class="button" data-shade-quote href={withBase(`contact/?service=window-tinting&tint=${start.id}#quote`)}>Get a Tint Quote <Icon name="arrow" /></a>
+    </div>
+  </div>
+  <p class="note">
+    An illustration, not a measurement. The number is how much light the film lets through, so lower is darker. Not every shade is allowed on every window: in Maryland the front door windows must let at
+    least 35% of light through, and cars have the same limit on the back glass. <a href={shop.tintRulesUrl}>Read the state rule</a> or ask the shop about your vehicle.
+  </p>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-tint]')) {
+    const stage = box.querySelector<HTMLElement>('.stage')!;
+    const show = (input: HTMLInputElement) => {
+      stage.style.setProperty('--through', input.dataset.through!);
+      box.querySelector('[data-shade-name]')!.textContent = input.dataset.name!;
+      box.querySelector('[data-shade-text]')!.textContent = input.dataset.text!;
+      box.querySelector<HTMLAnchorElement>('[data-shade-quote]')!.href = `${box.dataset.quote}?service=window-tinting&tint=${input.value}#quote`;
+    };
+    const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
+    inputs.forEach((input) => input.addEventListener('change', () => show(input)));
+    show(inputs.find((input) => input.checked)!);
+    addEventListener('pageshow', () => show(inputs.find((input) => input.checked)!));
+  }
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    height: clamp(330px, calc(100svh - 290px), 700px);
+    background: var(--steel);
+  }
+  .stage :global(picture img),
+  .glass {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .glass {
+    mix-blend-mode: screen;
+    opacity: var(--through);
+    transition: opacity 0.6s var(--ease);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 420px);
+    gap: 20px 40px;
+    align-items: center;
+    margin-top: 20px;
+  }
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  label {
+    position: relative;
+    display: grid;
+    gap: 9px;
+    padding: 6px 4px 10px;
+    text-align: center;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  label:not(:first-of-type) .chip {
+    border-left: 0;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip {
+    height: 40px;
+    margin-inline: -4px;
+    background: color-mix(in srgb, #14171a calc(var(--dark) * 96%), #cfd9d6);
+    border: 1px solid #8a9095;
+  }
+  label::after {
+    content: '';
+    position: absolute;
+    inset: auto 12% 0;
+    height: 3px;
+    background: var(--red);
+    scale: 0 1;
+    transition: scale 0.25s var(--ease);
+  }
+  label:has(:checked)::after {
+    scale: 1;
+  }
+  label:has(:checked) {
+    font-weight: 750;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+  .result {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .result p {
+    min-height: 3.1em;
+  }
+  .note {
+    margin-top: 24px;
+    max-width: 88ch;
+  }
+  @media (max-width: 860px) {
+    .stage {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      border-radius: 0;
+      height: auto;
+      aspect-ratio: 5 / 4;
+    }
+    .stage :global(picture img),
+    .glass {
+      object-position: 62% 30%;
+    }
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .result .button {
+      width: 100%;
+    }
+  }
+</style>

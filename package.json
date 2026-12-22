@@ -1,0 +1,27 @@
+{
+  "name": "exotic-sound-tint-concept",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website design for Exotic Sound & Tint in Salisbury, Maryland.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
+}

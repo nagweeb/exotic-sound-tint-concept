@@ -1,0 +1,55 @@
+---
+import { shop } from '../data/shop';
+import { quoteEndpoint, site } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Privacy | Exotic Sound & Tint" description="What this website does and does not do with your information.">
+  <section class="page light">
+    <div class="wrap">
+      <h1>Privacy</h1>
+      {
+        !site.ownerApproved && (
+          <Fragment>
+            <h2>About this website</h2>
+            <p>This is a website concept prepared for {shop.name} to review. It is not the shop’s official website, and the shop has not approved it yet. The phone number, address and links lead to the real shop.</p>
+          </Fragment>
+        )
+      }
+      <h2>Quote requests</h2>
+      <p>
+        {
+          quoteEndpoint
+            ? 'The quote form sends the shop your name, phone number, email address, vehicle and the details you type, so it can answer you.'
+            : 'The quote form writes a message on your own device. This website does not send or store it. The shop receives it only if you send the email yourself.'
+        }
+      </p>
+      <h2>Cookies and tracking</h2>
+      <p>This website sets no cookies and runs no analytics or advertising trackers.</p>
+      <h2>Map</h2>
+      <p>The map on the contact page comes from Google and loads only when you press “Show the Map.” Google then receives your IP address and may set its own cookies.</p>
+      <h2>Hosting</h2>
+      <p>GitHub Pages hosts this website. It logs visitors’ IP addresses to run and protect the service, and it is based in the United States.</p>
+      <h2>Quotes and pictures</h2>
+      <p>A quote request is a question, not an order or a contract. The tint and ride height previews are illustrations, and the lighting sequences are edited from real photos. Hours and services can change, so call before you visit.</p>
+      <h2>Accessibility</h2>
+      <p>The site is built to work with a keyboard, a screen reader and reduced motion. If something does not work for you, call the shop and ask for help.</p>
+      <h2>Questions</h2>
+      <p>Call <a href={shop.phoneHref}>{shop.phone}</a> or visit {shop.address.street}, {shop.address.city}, {shop.address.state}. Updated December 22, 2026.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding: calc(var(--bar) + clamp(48px, 7vw, 96px)) 0 var(--gap);
+    background: var(--bg);
+    color: var(--fg);
+    border-top: var(--bar) solid var(--ink);
+    padding-top: clamp(48px, 7vw, 96px);
+  }
+  h2 {
+    margin: 40px 0 10px;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+</style>

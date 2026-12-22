@@ -1,0 +1,319 @@
+---
+import floor from '../assets/work/shop-floor.jpg';
+import Hero from '../components/Hero.astro';
+import HoursList from '../components/HoursList.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import Sub from '../components/Sub.astro';
+import Tint from '../components/Tint.astro';
+import { services } from '../data/services';
+import { shop } from '../data/shop';
+import { pick } from '../data/work';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+const tiles = services.slice(0, 4);
+const rest = services.slice(4);
+const builds = ['slingshot-blue-front', 'jeep-gladiator', 'slingshot-purple-night'].map(pick);
+const { street, city, state, zip } = shop.address;
+---
+
+<Base
+  title="Exotic Sound & Tint | Car Audio & Tint in Salisbury, MD"
+  description="Car audio, window tint, suspension, wheels, lighting and accessories, installed at 1820 N Salisbury Blvd in Salisbury, Maryland. Call (410) 742-5778."
+>
+  <Hero />
+
+  <section class="section dark" data-tones="dark">
+    <div class="wrap">
+      <h2 data-rise>What the shop does</h2>
+      <div class="tiles">
+        {
+          tiles.map(({ slug, name, line, image, alt, position }) => (
+            <a class="tile" href={withBase(`services/#${slug}`)} data-rise>
+              <Photo src={image} alt={alt} position={position} sizes="(min-width: 760px) 58vw, 60vw" />
+              <span class="cap">
+                <span><strong>{name}</strong>{line}</span>
+                <Icon name="arrow" />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <ul class="rest">
+        {rest.map(({ slug, name, line, image, position }) => (
+          <li data-rise><a href={withBase(`services/#${slug}`)}><strong>{name}</strong><span>{line}</span><Icon name="arrow" /><i class="peek"><Photo src={image} alt="" position={position} sizes="300px" widths={[420, 720]} /></i></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section light" id="tint" data-tones="light">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-rise>See the shade before you choose it.</h2>
+        <p class="lead" data-rise>Pick a percentage and watch the door glass change.</p>
+      </div>
+      <Tint />
+    </div>
+  </section>
+
+  <Sub />
+
+  <section class="section dark builds gap" data-tones="dark">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-rise>Built in Salisbury.</h2>
+        <a class="more" href={withBase('our-work/')} data-rise>See all the work <Icon name="arrow" /></a>
+      </div>
+      <div class="trio">
+        {
+          builds.map(({ name, title, alt, image }) => (
+            <a class="tile" href={withBase(`our-work/#${name}`)} data-rise>
+              <Photo src={image} alt={alt} sizes="(min-width: 760px) 60vw, 60vw" />
+              <span class="cap"><strong>{title}</strong><Icon name="arrow" /></span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section light intro" data-tones="light">
+    <div class="wrap">
+      <p class="statement">
+        {['From one blown door speaker', 'to a full custom system.', 'Cars, trucks, boats,', 'motorcycles and golf carts.'].map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}
+      </p>
+      <div class="pair">
+        <figure class="tile" data-rise><Photo src={floor} alt="Shop floor with Slingshots in progress, tool benches and black and grey walls" sizes="(min-width: 860px) 56vw, 60vw" /></figure>
+        <div data-rise>
+          <p class="lead">Kerry Thomas owns the shop and has run it for more than 20 years.</p>
+          <a class="more" href={withBase('about/')}>Meet the shop <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark visit" data-tones="dark">
+    <div class="wrap">
+      <div>
+        <h2 data-rise>Bring it by.</h2>
+        <address data-rise>{street}<br />{city}, {state} {zip}</address>
+        <div class="row" data-rise>
+          <a class="button" href={shop.directionsUrl}>Get Directions</a>
+          <a class="button ghost" href={shop.phoneHref}>{shop.phone}</a>
+        </div>
+      </div>
+      <div data-rise><HoursList /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .builds.gap {
+    padding-top: clamp(40px, 5vw, 72px);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+  .tiles .tile {
+    height: clamp(320px, 36vw, 540px);
+    grid-column: span 7;
+  }
+  .tiles .tile:nth-child(2),
+  .tiles .tile:nth-child(3) {
+    grid-column: span 5;
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 96px 24px 22px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.82));
+  }
+  .cap strong {
+    display: block;
+    font: 640 clamp(1.6rem, 2.5vw, 2.3rem) / 1.1 var(--face);
+    font-stretch: 78%;
+  }
+  .cap :global(svg) {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-bottom: 4px;
+    transition: translate 0.25s var(--ease);
+  }
+  .rest {
+    margin-top: 20px;
+  }
+  .rest a {
+    display: grid;
+    grid-template-columns: 5fr 6.4fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 22px 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  }
+  .rest strong {
+    font: 640 clamp(1.4rem, 2vw, 1.9rem) / 1.1 var(--face);
+    font-stretch: 78%;
+  }
+  .rest span {
+    color: var(--soft);
+  }
+  .rest li {
+    position: relative;
+  }
+  .peek {
+    display: none;
+  }
+  @media (hover: hover) and (min-width: 1000px) {
+    .peek {
+      position: absolute;
+      top: 50%;
+      right: 72px;
+      z-index: 1;
+      display: block;
+      width: 280px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      translate: 24px -50%;
+      transition: opacity 0.25s var(--ease), translate 0.5s var(--glide);
+    }
+    .peek :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .rest a:is(:hover, :focus-visible) .peek {
+      opacity: 1;
+      translate: 0 -50%;
+    }
+    .rest a :is(strong, span) {
+      transition: opacity 0.25s var(--ease), translate 0.35s var(--glide);
+    }
+    .rest:has(a:hover) a:not(:hover) :is(strong, span) {
+      opacity: 0.55;
+    }
+    .rest a:hover strong {
+      translate: 8px 0;
+    }
+  }
+  .rest :global(svg) {
+    transition: translate 0.25s var(--ease);
+  }
+  @media (hover: hover) {
+    .tile:hover .cap :global(svg),
+    .rest a:hover :global(svg) {
+      translate: 6px 0;
+    }
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 18px 40px;
+    margin-bottom: clamp(28px, 3.5vw, 48px);
+  }
+  .head h2 {
+    max-width: 19ch;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 14px;
+    aspect-ratio: 1.95;
+    width: 100%;
+  }
+  .trio .tile {
+    min-height: 0;
+  }
+  .trio .tile:first-child {
+    grid-row: span 2;
+  }
+  .trio .cap strong {
+    font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(28px, 5vw, 80px);
+    align-items: end;
+    margin-top: clamp(40px, 6vw, 88px);
+  }
+  .pair .more {
+    margin-top: 16px;
+  }
+  .visit .wrap {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 48px;
+    align-items: end;
+  }
+  address {
+    margin: 22px 0 30px;
+    font-style: normal;
+    font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+    line-height: 1.4;
+  }
+  @media (max-width: 760px) {
+    .tiles {
+      gap: 10px;
+    }
+    .tiles .tile:nth-child(n) {
+      grid-column: 1 / -1;
+      height: auto;
+      aspect-ratio: 5 / 4;
+    }
+    /* One wide, two side by side, one wide. */
+    .tiles .tile:is(:nth-child(2), :nth-child(3)) {
+      grid-column: span 6;
+      aspect-ratio: 4 / 5.4;
+    }
+    .tiles .tile:is(:nth-child(2), :nth-child(3)) .cap {
+      padding-inline: 14px;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+    .tiles .tile:is(:nth-child(2), :nth-child(3)) .cap :global(svg) {
+      display: none;
+    }
+    .rest a {
+      grid-template-columns: 1fr auto;
+      gap: 4px 16px;
+      padding-block: 18px;
+    }
+    .rest span {
+      grid-row: 2;
+    }
+    .rest :global(svg) {
+      grid-area: 1 / 2 / 3;
+    }
+    .trio {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: auto;
+      gap: 10px;
+    }
+    .trio .tile {
+      aspect-ratio: 4 / 3;
+    }
+    .pair,
+    .visit .wrap {
+      grid-template-columns: 1fr;
+    }
+    .cap {
+      padding: 80px 18px 16px;
+    }
+  }
+</style>

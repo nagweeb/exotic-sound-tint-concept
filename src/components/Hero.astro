@@ -1,0 +1,254 @@
+---
+import { getImage } from 'astro:assets';
+import { hero } from '../data/hero';
+import { withBase } from '../utils/url';
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await getImage({ src, widths, format, quality: format === 'avif' ? 60 : 76, width: widths.at(-1) })).srcSet.attribute;
+const wide = [1236, 1648, 2060, 2472];
+const tall = [480, 760, 1000, 1236];
+const phone = '(max-width: 760px), (max-width: 1100px) and (orientation: portrait)';
+const fallback = await getImage({ src: hero.wide.photo, width: 1648, format: 'webp', quality: 76 });
+const layer = async (src: ImageMetadata, quality: number) => (await getImage({ src, format: 'webp', quality })).src;
+const layers = {
+  shop: await layer(hero.wide.shop, 74),
+  maps: await layer(hero.wide.maps, 90),
+  shopTall: await layer(hero.tall.shop, 74),
+  mapsTall: await layer(hero.tall.maps, 90),
+};
+---
+
+<section class="hero" data-hero>
+  <script is:inline>
+    // The picture stays dark for the light sequence. Coming back from another page, or with motion turned down, it is simply lit.
+    {
+      const root = document.documentElement;
+      let inside = false;
+      try { inside = new URL(document.referrer).origin === location.origin; } catch {}
+      if (root.classList.contains('motion') && !inside && !location.hash) {
+        root.classList.add('intro');
+        setTimeout(() => document.querySelector('[data-hero] [data-light]') || root.classList.remove('intro'), 5000);
+      }
+    }
+  </script>
+  <div class="scene" data-scene data-tall={phone} data-shop={layers.shop} data-maps={layers.maps} data-shop-tall={layers.shopTall} data-maps-tall={layers.mapsTall}>
+    <picture>
+      <source media={phone} type="image/avif" srcset={await set(hero.tall.photo, tall, 'avif')} sizes="103vw" />
+      <source media={phone} type="image/webp" srcset={await set(hero.tall.photo, tall, 'webp')} sizes="103vw" />
+      <source type="image/avif" srcset={await set(hero.wide.photo, wide, 'avif')} sizes="max(103vw, 169svh)" />
+      <source type="image/webp" srcset={await set(hero.wide.photo, wide, 'webp')} sizes="max(103vw, 169svh)" />
+      <img src={fallback.src} width="2472" height="1236" alt={hero.alt} fetchpriority="high" />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="wrap words">
+    <h1>{hero.title.map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}</h1>
+    <p class="lead">Custom audio, precision window tint, suspension and automotive upgrades on Maryland’s Eastern Shore.</p>
+    <div class="row">
+      <a class="button" href={withBase('contact/#quote')}>Get a Quote</a>
+      <a class="button ghost" href={withBase('services/')}>Explore Services</a>
+    </div>
+    <button class="replay" type="button" aria-label="Replay the lighting" data-replay hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M7.4 3.2v4h4" /></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { light, ramp, settled, type Levels, type Stage } from '../scripts/light';
+
+  /** The sequence, in seconds. Every value reaches its full level by 4.2, where the frame is the photo itself. */
+  const END = 4.2;
+  const at = (t: number): Levels => ({
+    ambient: 0.1 * ramp(0, 0.45, t) + 0.16 * ramp(0.7, 1.5, t) + 0.3 * ramp(1.55, 2.2, t) + 0.44 * ramp(2.3, 4, t),
+    sweep: -0.2 + 1.62 * (0.35 * ramp(0.42, 1.55, t) + 0.65 * Math.min(1, Math.max(0, (t - 0.45) / 1.05))),
+    pass: 2.4 * ramp(0.42, 0.7, t) * (1 - ramp(1.4, 1.75, t)),
+    overhead: 0.11 * ramp(0, 0.45, t) * (1 - ramp(1.5, 2.6, t)),
+    behind: 0.34 * (1 - ramp(1.35, 2.9, t)),
+    bars: Math.min(1, Math.max(0, (t - 1.5) / 0.7)),
+    spill: 0.5 * (1 - ramp(2.1, 3.6, t)),
+    red: Math.min(1, Math.max(0, (t - 2.2) / 1)),
+  });
+  /** The camera moves in by 3 percent. The car itself never moves. */
+  const camera = (t: number) => 1 - 0.0291 * (1 - ramp(0.3, END, t));
+
+  const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const scene = hero.querySelector<HTMLElement>('[data-scene]')!;
+  const replay = hero.querySelector<HTMLButtonElement>('[data-replay]')!;
+  let stage: Stage | undefined;
+  let run = 0;
+
+  const play = () => {
+    const mine = ++run;
+    let t = 0;
+    let last = 0;
+    let slow = 0;
+    replay.removeAttribute('data-on');
+    const step = (now: number) => {
+      if (mine !== run) return;
+      if (last) t += Math.min(0.1, (now - last) / 1000);
+      slow = last && now - last > 30 ? slow + 1 : 0;
+      if (slow === 6) stage!.lighten();
+      last = now;
+      const over = t >= END;
+      stage!.draw(over ? settled : at(t));
+      scene.style.scale = over ? '' : String(camera(t));
+      if (t === 0) stage!.wake();
+      if (!over) return requestAnimationFrame(step);
+      stage!.rest();
+      root.classList.remove('intro');
+      replay.setAttribute('data-on', '');
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (root.classList.contains('motion')) {
+    replay.hidden = false;
+    const ready = () => light(scene).then((made) => (stage = made));
+    if (root.classList.contains('intro')) {
+      ready().then(() => root.classList.contains('intro') && play()).catch(() => {
+        root.classList.remove('intro');
+        replay.hidden = true;
+      });
+    } else replay.setAttribute('data-on', '');
+    replay.addEventListener('click', async () => {
+      try {
+        stage ??= await ready();
+        play();
+      } catch {
+        replay.hidden = true;
+      }
+    });
+    // Turning the phone or resizing mid-sequence goes straight to the finished picture.
+    let width = innerWidth;
+    addEventListener('resize', () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      run++;
+      stage?.rest(false);
+      stage?.release();
+      stage = undefined;
+      scene.style.scale = '';
+      root.classList.remove('intro');
+      replay.setAttribute('data-on', '');
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    height: clamp(560px, 82svh, 1000px);
+    overflow: hidden;
+    background: #000;
+    color: var(--paper);
+  }
+  /* 1.5% past each edge, so the camera move starts from the full frame. */
+  .hero .scene {
+    inset: -1.5%;
+  }
+  .scene img {
+    transition: opacity 0.6s var(--ease);
+  }
+  :global(.intro) .scene img {
+    opacity: 0;
+  }
+  .scene[data-light] img {
+    opacity: 1;
+    transition: none;
+  }
+  .replay {
+    position: absolute;
+    right: 0;
+    bottom: clamp(36px, 7svh, 76px);
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: 50%;
+    background: rgb(11 12 14 / 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0s 0.4s, background-color 0.22s var(--ease), color 0.22s var(--ease);
+  }
+  .replay[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s var(--ease), visibility 0s, background-color 0.22s var(--ease), color 0.22s var(--ease);
+  }
+  .replay svg {
+    transition: rotate 0.4s var(--ease);
+  }
+  @media (hover: hover) {
+    .replay:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .replay:hover svg {
+      rotate: -60deg;
+    }
+  }
+  .scene img {
+    object-position: 78% 62%;
+  }
+  .words {
+    position: relative;
+    align-self: end;
+    padding-bottom: clamp(36px, 7svh, 76px);
+  }
+  h1 span {
+    display: block;
+  }
+  .lead {
+    max-width: 27ch;
+    margin: 20px 0 28px;
+    color: var(--paper);
+  }
+  @media (max-width: 1100px) and (min-width: 761px) and (orientation: landscape) {
+    h1 {
+      font-size: 5rem;
+    }
+    .scene img {
+      object-position: 88% 60%;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero {
+      height: max(600px, calc(100svh - 24px));
+      max-height: 860px;
+    }
+    .scene img {
+      object-position: 50% 0;
+    }
+      h1 {
+      font-size: clamp(3.4rem, 18vw, 5.2rem);
+    }
+    .replay {
+      top: clamp(3.2rem, 17vw, 4.9rem);
+      bottom: auto;
+    }
+    .lead {
+      max-width: 34ch;
+      margin: 14px 0 22px;
+    }
+    .row .button {
+      flex: 1 1 140px;
+      padding-inline: 14px;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+    .hero {
+      height: min(calc(100svh - 24px), 135vw);
+      max-height: none;
+    }
+    .scene img {
+      object-position: 50% 0;
+    }
+      .lead {
+      max-width: 40ch;
+    }
+  }
+</style>

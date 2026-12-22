@@ -1,0 +1,245 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import { shop } from '../data/shop';
+import { filters, work } from '../data/work';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+const large = await Promise.all(work.map(({ image }) => getImage({ src: image, format: 'webp', quality: 78, width: image.width })));
+---
+
+<Base
+  title="Our Work | Slingshots, Trucks and Audio Builds in Salisbury, MD"
+  description="Photos from Exotic Sound & Tint in Salisbury, Maryland: Slingshots, lifted trucks, subwoofer boxes, speaker pods, lighting and interiors."
+>
+  <section class="work dark">
+    <div class="wrap">
+      <h1>Built on the shop floor.</h1>
+      <div class="filters" role="group" aria-label="Filter photos">
+        <button type="button" aria-pressed="true" data-filter="">All<sup>{work.length}</sup></button>
+        {filters.map(({ id, label }) => <button type="button" aria-pressed="false" data-filter={id}>{label}<sup>{work.filter(({ tags }) => (tags as string[]).includes(id)).length}</sup></button>)}
+      </div>
+      <p class="sr" aria-live="polite" data-count></p>
+      <ul class="grid" data-grid>
+        {
+          work.map(({ name, title, alt, tags, image }, index) => (
+            <li id={name} style={`--r:${(image.width / image.height).toFixed(3)}`} data-tags={tags.join(' ')}>
+              <a class="tile" href={large[index].src} data-large data-title={title} data-alt={alt} data-w={image.width} data-h={image.height}>
+                <Photo src={image} alt={alt} sizes="(min-width: 1000px) 40vw, (min-width: 620px) 50vw, 60vw" widths={[420, 720, 1080]} eager={index === 0} />
+                <span class="cap">{title}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="start">
+          <h2>Yours next?</h2>
+          <p>New builds go up on the shop’s <a href={shop.facebookUrl}>Facebook page</a> first.</p>
+          <a class="button" href={withBase('contact/#quote')}>Start a Quote</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="box" data-box aria-label="Photo viewer">
+    <figure>
+      <img alt="" data-box-image />
+      <figcaption><span data-box-title></span><span data-box-count></span></figcaption>
+    </figure>
+    <button class="ctl prev" type="button" data-prev><Icon name="prev" /><span class="sr">Previous photo</span></button>
+    <button class="ctl next" type="button" data-next><Icon name="next" /><span class="sr">Next photo</span></button>
+    <button class="ctl close" type="button" data-close><Icon name="close" /><span class="sr">Close photo</span></button>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/gallery';
+</script>
+
+<style>
+  .work {
+    padding: calc(var(--bar) + clamp(56px, 8vw, 120px)) 0 var(--gap);
+    background: var(--ink);
+  }
+  .filters {
+    display: flex;
+    gap: 4px 26px;
+    margin: clamp(28px, 4vw, 48px) 0 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters button {
+    min-height: 48px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: var(--silver);
+    font-weight: 500;
+    font-size: 1.125rem;
+    white-space: nowrap;
+    transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .filters sup {
+    margin-left: 5px;
+    font-size: 0.75rem;
+    line-height: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .filters [aria-pressed='true'] {
+    color: var(--paper);
+    border-color: var(--red);
+  }
+  /* Rows fill the width whatever mix of shapes a filter leaves. */
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  li {
+    flex: var(--r) 1 calc(var(--r) * clamp(240px, 27vw, 380px));
+    scroll-margin-top: 120px;
+  }
+  li[hidden] {
+    display: none;
+  }
+  .tile {
+    aspect-ratio: var(--r);
+    width: 100%;
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 60px 16px 14px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.8));
+    font-weight: 600;
+    transition: opacity 0.3s var(--ease);
+  }
+  @media (hover: hover) {
+    .cap {
+      opacity: 0;
+    }
+    .tile:is(:hover, :focus-visible) .cap {
+      opacity: 1;
+    }
+    .filters button:hover {
+      color: var(--paper);
+    }
+  }
+  .start {
+    flex: 4 1 320px;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 14px;
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: 6px;
+    background: var(--graphite);
+  }
+  .box {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: rgb(5 6 7 / 0.97);
+    color: var(--paper);
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+  .box figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    padding: 64px clamp(0px, 7vw, 110px) max(18px, env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+  .box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-inline: 20px;
+    font-weight: 600;
+  }
+  figcaption span:last-child {
+    color: var(--silver);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .ctl {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 3px;
+    background: rgb(36 39 44 / 0.9);
+    color: var(--paper);
+    transition: background-color 0.25s var(--ease);
+  }
+  .prev,
+  .next {
+    top: calc(50% - 24px);
+    left: 12px;
+  }
+  .next {
+    left: auto;
+    right: 12px;
+  }
+  .close {
+    top: 10px;
+    right: 12px;
+  }
+  @media (hover: hover) {
+    .ctl:hover {
+      background: var(--red);
+    }
+  }
+  @media (max-width: 760px) {
+    /* One wide, then a pair. Whatever a filter leaves still fills the row. */
+    .grid {
+      gap: 10px;
+    }
+    li {
+      flex: 1 1 calc(50% - 5px);
+    }
+    li:nth-child(3n + 1),
+    .start {
+      flex-basis: 100%;
+    }
+    li:not(:nth-child(3n + 1)) .tile {
+      aspect-ratio: auto;
+      height: 48vw;
+    }
+    .cap {
+      padding: 50px 12px 11px;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+    }
+    .prev,
+    .next {
+      top: auto;
+      bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .box img[data-in] {
+      animation: show 0.35s var(--ease);
+    }
+    li[data-shown] {
+      animation: show 0.45s var(--ease);
+    }
+    @keyframes show {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
