@@ -1,8 +1,5 @@
 @import '@fontsource-variable/archivo/wdth.css';
 
-@property --bg { syntax: '<color>'; inherits: true; initial-value: #0b0c0e; }
-@property --fg { syntax: '<color>'; inherits: true; initial-value: #f5f5f3; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #bfc3c8; }
 
 :root {
   --ink: #0b0c0e;
@@ -60,14 +57,11 @@ main:focus { outline: none; }
 .soft { color: var(--soft); }
 .note { font-size: 0.9375rem; line-height: 1.5; color: var(--soft); }
 
-/* Sections share the page colour. The page turns light or dark as each one arrives. */
+/* Each section keeps its own colour. */
 .section { padding-block: var(--gap); background: var(--bg); color: var(--fg); }
 .dark + .dark.section { padding-top: 0; }
 .light { --bg: var(--paper); --fg: #101215; --soft: #4b5058; color-scheme: light; }
 .dark { --bg: var(--ink); --fg: var(--paper); --soft: var(--silver); }
-.motion body { transition: --bg 0.7s var(--ease), --fg 0.7s var(--ease), --soft 0.7s var(--ease); }
-.motion body[data-tone='light'] { --bg: var(--paper); --fg: #101215; --soft: #4b5058; }
-.motion [data-tones] { --bg: inherit; --fg: inherit; --soft: inherit; }
 
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;

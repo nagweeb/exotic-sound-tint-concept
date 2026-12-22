@@ -31,7 +31,7 @@ import { withBase } from '../utils/url';
     services.map(({ slug, name, line, text, points, image, alt, position }, index) => {
       const wide = slug === 'suspension' || slug === 'lighting';
       return (
-        <section id={slug} class:list={['section', index % 3 === 0 ? 'light' : 'dark', `s-${slug}`, { flip: index % 2 && !wide, wide }]} data-tones={index % 3 === 0 ? 'light' : 'dark'} aria-labelledby={`${slug}-title`}>
+        <section id={slug} class:list={['section', index % 3 === 0 ? 'light' : 'dark', `s-${slug}`, { flip: index % 2 && !wide, wide }]} aria-labelledby={`${slug}-title`}>
           {slug === 'suspension' && (
             <div class="view"><div class="scene drift"><Photo src={suspension} alt={alt} position="var(--spot)" sizes="(min-width: 861px) max(100vw, 1120px), 190vw" widths={[900, 1300, 1800, 2400]} /></div></div>
           )}
@@ -61,7 +61,7 @@ import { withBase } from '../utils/url';
     })
   }
 
-  <section class="section dark end" data-tones="dark">
+  <section class="section dark end">
     <div class="wrap">
       <h2 data-rise>Not on the list?</h2>
       <p class="lead" data-rise>The shop also works on boats, motorcycles and golf carts. Describe the job and ask.</p>

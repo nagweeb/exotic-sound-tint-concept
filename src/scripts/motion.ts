@@ -1,4 +1,4 @@
-/** Scroll arrivals, page colour and the phone action bar. */
+/** Scroll arrivals and the phone action bar. */
 const root = document.documentElement;
 
 if (root.classList.contains('motion')) {
@@ -22,15 +22,6 @@ if (root.classList.contains('motion')) {
     { rootMargin: '0px 0px -30% 0px' },
   );
   document.querySelectorAll('.statement span').forEach((element) => read.observe(element));
-
-  const toned = [...document.querySelectorAll<HTMLElement>('[data-tones]')];
-  if (toned.length) {
-    const tone = new IntersectionObserver(
-      (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && (document.body.dataset.tone = (target as HTMLElement).dataset.tones)),
-      { rootMargin: '-55% 0px -45% 0px' },
-    );
-    toned.forEach((element) => tone.observe(element));
-  }
   root.setAttribute('data-motion-ready', '');
 }
 
